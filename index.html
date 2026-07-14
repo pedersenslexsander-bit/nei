@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="no">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaos Core Fixed</title>
+<style>
+html,body{margin:0;height:100%;background:#05060a;color:#fff;font-family:Arial}
+body{display:grid;place-items:center}
+button{padding:16px 24px;font-size:18px;font-weight:bold;cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%;background:#0b1020}
+#ui{position:fixed;left:20px;top:20px;background:#0008;padding:10px 15px;border-radius:10px}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#000a}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui">Score: <span id="score">0</span></div>
+<div id="overlay"><button id="startBtn">START GAME</button></div>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const scoreEl=document.getElementById("score");
+const overlay=document.getElementById("overlay");
+const startBtn=document.getElementById("startBtn");
+
+let w,h,player,enemies,score,running,keys={};
+
+function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;}
+addEventListener("resize",resize);resize();
+
+addEventListener("keydown",e=>keys[e.key]=true);
+addEventListener("keyup",e=>keys[e.key]=false);
+
+function reset(){
+ player={x:w/2,y:h/2,r:15};
+ enemies=[];
+ score=0;
+ running=true;
+ overlay.style.display="none";
+ setInterval(()=>{if(running)enemies.push({x:Math.random()*w,y:-20,r:12,s:2+Math.random()*2});},800);
+ requestAnimationFrame(loop);
+}
+
+startBtn.addEventListener("click",reset);
+
+function loop(){
+ if(!running)return;
+ if(keys["ArrowLeft"]||keys["a"])player.x-=5;
+ if(keys["ArrowRight"]||keys["d"])player.x+=5;
+ if(keys["ArrowUp"]||keys["w"])player.y-=5;
+ if(keys["ArrowDown"]||keys["s"])player.y+=5;
+
+ ctx.clearRect(0,0,w,h);
+
+ ctx.fillStyle="#fff";
+ ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,7);ctx.fill();
+
+ ctx.fillStyle="#ff4d6d";
+ for(let i=enemies.length-1;i>=0;i--){
+   let e=enemies[i];
+   e.y+=e.s;
+   ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,7);ctx.fill();
+   if(Math.hypot(e.x-player.x,e.y-player.y)<e.r+player.r){
+      running=false;
+      overlay.style.display="grid";
+      overlay.innerHTML='<button onclick="location.reload()">GAME OVER - PLAY AGAIN</button>';
+   }
+   if(e.y>h+20){enemies.splice(i,1);score++;scoreEl.textContent=score;}
+ }
+ requestAnimationFrame(loop);
+}
+</script>
+</body></html>
